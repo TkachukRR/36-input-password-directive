@@ -1,31 +1,56 @@
-# Description
+# Password Strength Directive
 
-Introducing an custom structural directive *appPasswordStatusbar designed to enhance the security and interactivity of the password input process. This directive incorporates a stylish and intuitively designed mechanism for assessing password complexity, providing users with a visual representation of the strength of their chosen passwords.
+`*appPasswordStatusbar` is a custom structural directive for Angular 17. It adds a three-segment strength bar under a password input and updates it as the user types.
 
-# Pass
+## Features
 
-This project was generated with [Angular CLI](https://github.com/angular/angular-cli) version 17.0.0.
+- **Drop-in structural directive.** Put `*appPasswordStatusbar` on any `<input type="password">`. The directive wraps the input and adds the status bar next to it.
+- **Live strength check.** The bar updates on every `input` event.
+- **Strength rules:**
 
-## Development server
+  | Input | Status bar |
+  |---|---|
+  | Empty | All segments grey |
+  | Shorter than 8 characters | All segments red |
+  | Only letters, only digits or only symbols | 1 segment red (easy) |
+  | Any two of letters, digits, symbols | 2 segments yellow (medium) |
+  | Letters + digits + symbols | All 3 segments green (strong) |
 
-Run `ng serve` for a dev server. Navigate to `http://localhost:4200/`. The application will automatically reload if you change any of the source files.
+- **Latin and Cyrillic letters** are both counted as letters.
+- **DOM work through `Renderer2`**, with dependencies injected via `inject()`, as a standalone directive.
+- **Works with Reactive Forms.** The demo binds the input to a `FormControl`.
 
-## Code scaffolding
+## Usage
 
-Run `ng generate component component-name` to generate a new component. You can also use `ng generate directive|pipe|service|class|guard|interface|enum|module`.
+```html
+<label for="password">Password:
+  <input id="password" type="password" [formControl]="inputPassword" *appPasswordStatusbar>
+</label>
+```
 
-## Build
+## Tech stack
 
-Run `ng build` to build the project. The build artifacts will be stored in the `dist/` directory.
+| Library | Version |
+|---|---|
+| [Angular](https://angular.dev) (standalone components, Reactive Forms) | 17.0 |
+| [TypeScript](https://www.typescriptlang.org) | 5.2 |
+| [RxJS](https://rxjs.dev) | 7.8 |
+| Karma + Jasmine (unit tests) | 6.4 / 5.1 |
 
-## Running unit tests
+## Getting started
 
-Run `ng test` to execute the unit tests via [Karma](https://karma-runner.github.io).
+```bash
+npm install
+npm start        # ng serve --open, runs on http://localhost:4200/
+npm run build    # build into dist/
+npm test         # unit tests (Karma)
+```
 
-## Running end-to-end tests
+## Project structure
 
-Run `ng e2e` to execute the end-to-end tests via a platform of your choice. To use this command, you need to first add a package that implements end-to-end testing capabilities.
-
-## Further help
-
-To get more help on the Angular CLI use `ng help` or go check out the [Angular CLI Overview and Command Reference](https://angular.io/cli) page.
+```
+src/app/
+├── directives/password-statusbar.directive.ts      # the directive
+├── components/input-password/                      # demo component + regex patterns
+└── enums/                                          # InputStatus, PasswordStrength
+```
