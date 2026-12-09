@@ -59,3 +59,7 @@ src/app/
 ├── utils/password-strength.ts                      # strength rules (+ unit tests)
 └── enums/                                          # InputStatus, PasswordStrength
 ```
+
+## License
+
+[MIT](LICENSE)
