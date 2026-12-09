@@ -15,8 +15,11 @@ export class PasswordStatusbarDirective implements OnInit{
 
   ngOnInit(): void {
     this.wrapElement()
-    this.viewContainer.createEmbeddedView(this.templateRef)
-    const inputPassword: HTMLInputElement = this.renderer.selectRootElement('input[type="password"]', this.elementRef.nativeElement)
+    const view = this.viewContainer.createEmbeddedView(this.templateRef)
+    const inputPassword = this.findPasswordInput(view.rootNodes)
+    if (!inputPassword) {
+      return
+    }
 
     this.renderer.listen(inputPassword,'input', (event) => {
       const value = (event.target as HTMLInputElement).value;
@@ -28,6 +31,19 @@ export class PasswordStatusbarDirective implements OnInit{
     this.renderer.appendChild(inputPassword.parentNode, statusbar)
   }
 
+
+  private findPasswordInput(nodes: Node[]): HTMLInputElement | null {
+    const selector = 'input[type="password"]'
+    for (const node of nodes) {
+      if (node instanceof HTMLElement) {
+        const input = node.matches(selector) ? node : node.querySelector(selector)
+        if (input) {
+          return input as HTMLInputElement
+        }
+      }
+    }
+    return null
+  }
 
   private wrapElement() {
     const wrapper = this.renderer.createElement('span');

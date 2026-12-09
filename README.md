@@ -19,6 +19,7 @@
 - **Letters of any alphabet** count as letters (Latin, Ukrainian, Polish and others), and spaces count as symbols.
 - **DOM work through `Renderer2`**, with dependencies injected via `inject()`, as a standalone directive.
 - **Works with Reactive Forms.** The demo binds the input to a `FormControl`.
+- **Several inputs on one page.** Each input gets its own status bar, and typing updates only that bar.
 
 ## Usage
 
@@ -51,6 +52,7 @@ npm test         # unit tests (Karma)
 ```
 src/app/
 ├── directives/password-statusbar.directive.ts      # the directive
+├── directives/*.spec.ts                           # directive tests
 ├── components/input-password/                      # demo component
 ├── utils/password-strength.ts                      # strength rules (+ unit tests)
 └── enums/                                          # InputStatus, PasswordStrength
