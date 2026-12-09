@@ -1,17 +1,12 @@
-import { Component, ChangeDetectionStrategy } from '@angular/core';
+import { Component } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { PasswordStatusbarDirective } from './password-statusbar.directive';
 
 @Component({
   imports: [PasswordStatusbarDirective],
-  changeDetection: ChangeDetectionStrategy.Eager,
   template: `
-    <label
-      >First <input id="first" type="password" *appPasswordStatusbar
-    /></label>
-    <label
-      >Second <input id="second" type="password" *appPasswordStatusbar
-    /></label>
+    <label>First <input id="first" type="password" *appPasswordStatusbar /></label>
+    <label>Second <input id="second" type="password" *appPasswordStatusbar /></label>
   `,
 })
 class TwoInputsHostComponent {}
@@ -26,11 +21,7 @@ describe('PasswordStatusbarDirective with several inputs on one page', () => {
     input.dispatchEvent(new Event('input'));
   };
   const itemsOf = (id: string) =>
-    Array.from(
-      root
-        .querySelector(`#${id}`)!
-        .parentElement!.querySelectorAll('.statusbar__item'),
-    );
+    Array.from(root.querySelector(`#${id}`)!.parentElement!.querySelectorAll('.statusbar__item'));
 
   beforeEach(() => {
     fixture = TestBed.configureTestingModule({
@@ -49,13 +40,7 @@ describe('PasswordStatusbarDirective with several inputs on one page', () => {
   it('updates only the bar of the input the user types in', () => {
     type('second', 'abc');
 
-    expect(
-      itemsOf('second').every((i) =>
-        i.classList.contains('statusbar__item--short'),
-      ),
-    ).toBeTrue();
-    expect(
-      itemsOf('first').some((i) => i.className.includes('--')),
-    ).toBeFalse();
+    expect(itemsOf('second').every(i => i.classList.contains('statusbar__item--short'))).toBe(true);
+    expect(itemsOf('first').some(i => i.className.includes('--'))).toBe(false);
   });
 });

@@ -1,10 +1,9 @@
-import { Component, ChangeDetectionStrategy } from '@angular/core';
+import { Component } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { PasswordStatusbarDirective } from './password-statusbar.directive';
 
 @Component({
   imports: [PasswordStatusbarDirective],
-  changeDetection: ChangeDetectionStrategy.Eager,
   template: `<input id="password" type="password" *appPasswordStatusbar />`,
 })
 class HostComponent {}
@@ -20,11 +19,9 @@ describe('PasswordStatusbarDirective', () => {
 
   function itemClasses(): string[] {
     const items = Array.from(
-      fixture.nativeElement.querySelectorAll('.statusbar__item'),
+      fixture.nativeElement.querySelectorAll('.statusbar__item')
     ) as HTMLElement[];
-    return items.map((item) =>
-      item.className.replace('statusbar__item', '').trim(),
-    );
+    return items.map(item => item.className.replace('statusbar__item', '').trim());
   }
 
   beforeEach(() => {
@@ -40,9 +37,7 @@ describe('PasswordStatusbarDirective', () => {
   it('renders the input inside a wrapper together with a three-segment status bar', () => {
     const wrapper = input.parentElement as HTMLElement;
     expect(wrapper.tagName).toBe('SPAN');
-    expect(
-      wrapper.querySelectorAll('.statusbar > .statusbar__item').length,
-    ).toBe(3);
+    expect(wrapper.querySelectorAll('.statusbar > .statusbar__item').length).toBe(3);
     expect(itemClasses()).toEqual(['', '', '']);
   });
 
@@ -60,11 +55,7 @@ describe('PasswordStatusbarDirective', () => {
     expect(itemClasses()).toEqual(['statusbar__item--easy', '', '']);
 
     type('abcd1234');
-    expect(itemClasses()).toEqual([
-      'statusbar__item--medium',
-      'statusbar__item--medium',
-      '',
-    ]);
+    expect(itemClasses()).toEqual(['statusbar__item--medium', 'statusbar__item--medium', '']);
 
     type('abc123!@');
     expect(itemClasses()).toEqual([

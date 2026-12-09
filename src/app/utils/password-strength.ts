@@ -9,7 +9,7 @@ const SYMBOL = /[^\p{L}\p{N}]/u;
  * letters of any alphabet, digits, and everything else (symbols, spaces).
  */
 export function getPasswordStrength(password: string): PasswordStrength {
-  const groups = [LETTER, DIGIT, SYMBOL].filter((group) => group.test(password)).length;
+  const groups = [LETTER, DIGIT, SYMBOL].filter(group => group.test(password)).length;
 
   switch (groups) {
     case 1:

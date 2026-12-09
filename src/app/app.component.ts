@@ -1,13 +1,10 @@
-import { Component, ChangeDetectionStrategy } from '@angular/core';
-
-import { RouterOutlet } from '@angular/router';
+import { Component } from '@angular/core';
 import { InputPasswordComponent } from './components/input-password/input-password.component';
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet, InputPasswordComponent],
+  imports: [InputPasswordComponent],
   templateUrl: './app.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrls: ['./app.component.scss'],
+  styleUrl: './app.component.scss',
 })
 export class AppComponent {}
