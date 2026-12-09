@@ -3,12 +3,11 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { PasswordStatusbarDirective } from './password-statusbar.directive';
 
 @Component({
-  standalone: true,
-  imports: [PasswordStatusbarDirective],
-  template: `
+    imports: [PasswordStatusbarDirective],
+    template: `
     <label>First <input id="first" type="password" *appPasswordStatusbar></label>
     <label>Second <input id="second" type="password" *appPasswordStatusbar></label>
-  `,
+  `
 })
 class TwoInputsHostComponent {}
 

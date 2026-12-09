@@ -4,11 +4,10 @@ import { FormControl, ReactiveFormsModule } from "@angular/forms";
 import { PasswordStatusbarDirective } from "../../directives/password-statusbar.directive";
 
 @Component({
-  selector: 'app-input-password',
-  standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, PasswordStatusbarDirective],
-  templateUrl: './input-password.component.html',
-  styleUrl: './input-password.component.scss'
+    selector: 'app-input-password',
+    imports: [CommonModule, ReactiveFormsModule, PasswordStatusbarDirective],
+    templateUrl: './input-password.component.html',
+    styleUrl: './input-password.component.scss'
 })
 export class InputPasswordComponent {
   inputPassword: FormControl = new FormControl('')
