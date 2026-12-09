@@ -27,7 +27,7 @@ jobs:
 
       - run: npm ci
 
-      - run: npx ng build --output-path dist --base-href /36-input-password-directive/
+      - run: npx ng build --output-path dist --base-href /password-strength-directive/
 
       - name: Serve index.html for deep links
         run: cp dist/browser/index.html dist/browser/404.html
