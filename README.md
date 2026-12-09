@@ -1,6 +1,6 @@
 # Password Strength Directive
 
-`*appPasswordStatusbar` is a custom structural directive for Angular 17. It adds a three-segment strength bar under a password input and updates it as the user types.
+`*appPasswordStatusbar` is a custom structural directive for Angular 22. It adds a three-segment strength bar under a password input and updates it as the user types.
 
 **Live demo:** https://tkachukrr.github.io/password-strength-directive/
 
@@ -20,6 +20,7 @@
 
 - **Letters of any alphabet** count as letters (Latin, Ukrainian, Polish and others), and spaces count as symbols.
 - **DOM work through `Renderer2`**, with dependencies injected via `inject()`, as a standalone directive.
+- **Zoneless.** The app runs without zone.js, with OnPush change detection (the Angular 22 default).
 - **Works with Reactive Forms.** The demo binds the input to a `FormControl`.
 - **Several inputs on one page.** Each input gets its own status bar, and typing updates only that bar.
 
@@ -35,19 +36,32 @@
 
 | Library | Version |
 |---|---|
-| [Angular](https://angular.dev) (standalone components, Reactive Forms) | 17.0 |
-| [TypeScript](https://www.typescriptlang.org) | 5.2 |
-| [RxJS](https://rxjs.dev) | 7.8 |
-| Karma + Jasmine (unit tests) | 6.4 / 5.1 |
+| [Angular](https://angular.dev) (standalone, zoneless, Reactive Forms) | 22.3 |
+| [TypeScript](https://www.typescriptlang.org) | 6.0 |
+| [Vitest](https://vitest.dev) (unit tests through `ng test`, jsdom) | 5.1 |
+| ESLint (flat config, angular-eslint) + Prettier | 10 / 3 |
 
 ## Getting started
 
+Node version is in `.nvmrc`.
+
 ```bash
-npm install
-npm start        # ng serve --open, runs on http://localhost:4200/
-npm run build    # build into dist/
-npm test         # unit tests (Karma)
+npm ci
+npm start              # ng serve --open, runs on http://localhost:4200/
+npm run build          # build into dist/
+npm test               # unit tests (Vitest), watch mode
+npm test -- --watch=false --coverage
+npm run lint           # ESLint
+npm run format:check   # Prettier
 ```
+
+## Quality checks
+
+- **CI** (`.github/workflows/ci.yml`) runs on every PR and push to `master`: gitleaks secret scan, commitlint, ESLint, Prettier, Vitest with an 80% coverage threshold, and the production build.
+- **Git hooks** (husky): lint-staged formats and lints staged files on commit; commitlint checks the commit message (Conventional Commits).
+- **Dependabot** opens grouped monthly updates for npm packages and GitHub Actions.
+- **Independent reviews** by Kilo Code and GitHub Copilot: `scripts/agents/agent-audit.sh <kilo|copilot> <pr-number|master>`, see [scripts/agents/README.md](scripts/agents/README.md). Rules for coding agents are in [AGENTS.md](AGENTS.md).
+- **Deploy** (`.github/workflows/deploy.yml`): every push to `master` publishes the demo to GitHub Pages.
 
 ## Project structure
 
@@ -55,7 +69,11 @@ npm test         # unit tests (Karma)
 src/app/
 ├── directives/password-statusbar.directive.ts      # the directive
 ├── directives/*.spec.ts                           # directive tests
-├── components/input-password/                      # demo component
+├── components/input-password/                      # demo component (+ tests)
 ├── utils/password-strength.ts                      # strength rules (+ unit tests)
 └── enums/                                          # InputStatus, PasswordStrength
 ```
+
+## License
+
+[MIT](LICENSE)

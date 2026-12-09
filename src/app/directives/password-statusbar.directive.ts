@@ -1,76 +1,82 @@
-import { Directive, ElementRef, inject, OnInit, Renderer2, TemplateRef, ViewContainerRef } from '@angular/core';
-import { InputStatus } from "../enums/input-status";
-import { PasswordStrength } from "../enums/password-strength";
-import { getPasswordStrength } from "../utils/password-strength";
+import {
+  Directive,
+  ElementRef,
+  inject,
+  OnInit,
+  Renderer2,
+  TemplateRef,
+  ViewContainerRef,
+} from '@angular/core';
+import { InputStatus } from '../enums/input-status';
+import { PasswordStrength } from '../enums/password-strength';
+import { getPasswordStrength } from '../utils/password-strength';
 
 @Directive({
   selector: '[appPasswordStatusbar]',
-  standalone: true
 })
-export class PasswordStatusbarDirective implements OnInit{
-  private viewContainer = inject(ViewContainerRef);
-  private templateRef = inject(TemplateRef);
-  private elementRef = inject(ElementRef);
-  private renderer = inject(Renderer2)
+export class PasswordStatusbarDirective implements OnInit {
+  private readonly viewContainer = inject(ViewContainerRef);
+  private readonly templateRef = inject(TemplateRef);
+  private readonly elementRef = inject(ElementRef);
+  private readonly renderer = inject(Renderer2);
 
   ngOnInit(): void {
-    this.wrapElement()
-    const view = this.viewContainer.createEmbeddedView(this.templateRef)
-    const inputPassword = this.findPasswordInput(view.rootNodes)
+    this.wrapElement();
+    const view = this.viewContainer.createEmbeddedView(this.templateRef);
+    const inputPassword = this.findPasswordInput(view.rootNodes);
     if (!inputPassword) {
-      return
+      return;
     }
 
-    this.renderer.listen(inputPassword,'input', (event) => {
+    this.renderer.listen(inputPassword, 'input', event => {
       const value = (event.target as HTMLInputElement).value;
       const inputStatus: InputStatus | PasswordStrength = this.getInputValueStatus(value);
-      this.handlePasswordStatus(inputStatus)
+      this.handlePasswordStatus(inputStatus);
     });
 
-    const statusbar: HTMLDivElement = this.createStatusbar()
-    this.renderer.appendChild(inputPassword.parentNode, statusbar)
+    const statusbar: HTMLDivElement = this.createStatusbar();
+    this.renderer.appendChild(inputPassword.parentNode, statusbar);
   }
 
-
   private findPasswordInput(nodes: Node[]): HTMLInputElement | null {
-    const selector = 'input[type="password"]'
+    const selector = 'input[type="password"]';
     for (const node of nodes) {
       if (node instanceof HTMLElement) {
-        const input = node.matches(selector) ? node : node.querySelector(selector)
+        const input = node.matches(selector) ? node : node.querySelector(selector);
         if (input) {
-          return input as HTMLInputElement
+          return input as HTMLInputElement;
         }
       }
     }
-    return null
+    return null;
   }
 
   private wrapElement() {
     const wrapper = this.renderer.createElement('span');
     const element = this.elementRef.nativeElement;
     const parent = this.renderer.parentNode(element);
-    this.renderer.setStyle(wrapper, 'display','inline-block')
+    this.renderer.setStyle(wrapper, 'display', 'inline-block');
     parent.insertBefore(wrapper, element);
     parent.removeChild(element);
     this.renderer.appendChild(wrapper, element);
   }
 
   private createStatusbar(): HTMLDivElement {
-    const divBar: HTMLDivElement = this.renderer.createElement('div')
+    const divBar: HTMLDivElement = this.renderer.createElement('div');
 
-    const firstInsideBlock = this.renderer.createElement('div')
-    const secondInsideBlock = this.renderer.createElement('div')
-    const thirdFirstInsideBlock = this.renderer.createElement('div')
+    const firstInsideBlock = this.renderer.createElement('div');
+    const secondInsideBlock = this.renderer.createElement('div');
+    const thirdFirstInsideBlock = this.renderer.createElement('div');
 
-    this.renderer.addClass(divBar, 'statusbar')
-    this.renderer.addClass(firstInsideBlock, 'statusbar__item')
-    this.renderer.addClass(secondInsideBlock, 'statusbar__item')
-    this.renderer.addClass(thirdFirstInsideBlock, 'statusbar__item')
+    this.renderer.addClass(divBar, 'statusbar');
+    this.renderer.addClass(firstInsideBlock, 'statusbar__item');
+    this.renderer.addClass(secondInsideBlock, 'statusbar__item');
+    this.renderer.addClass(thirdFirstInsideBlock, 'statusbar__item');
 
     this.renderer.appendChild(divBar, firstInsideBlock);
     this.renderer.appendChild(divBar, secondInsideBlock);
     this.renderer.appendChild(divBar, thirdFirstInsideBlock);
-    return divBar
+    return divBar;
   }
 
   private getInputValueStatus(password: string): InputStatus | PasswordStrength {
@@ -84,13 +90,13 @@ export class PasswordStatusbarDirective implements OnInit{
     }
   }
 
-  private handlePasswordStatus(status: PasswordStrength | InputStatus){
-    const parentSpan: HTMLSpanElement = this.elementRef.nativeElement.parentElement
-    const statusBarItems: NodeListOf<Element> = parentSpan.querySelectorAll('.statusbar__item')
-    const firstItem: Element = statusBarItems[0]
-    const secondItem: Element = statusBarItems[1]
+  private handlePasswordStatus(status: PasswordStrength | InputStatus) {
+    const parentSpan: HTMLSpanElement = this.elementRef.nativeElement.parentElement;
+    const statusBarItems: NodeListOf<Element> = parentSpan.querySelectorAll('.statusbar__item');
+    const firstItem: Element = statusBarItems[0];
+    const secondItem: Element = statusBarItems[1];
 
-    statusBarItems.forEach(item => this.removeItemClasses(item))
+    statusBarItems.forEach(item => this.removeItemClasses(item));
 
     switch (status) {
       case InputStatus.short:
@@ -111,7 +117,7 @@ export class PasswordStatusbarDirective implements OnInit{
     }
   }
 
-  private removeItemClasses(item: Element){
+  private removeItemClasses(item: Element) {
     this.renderer.removeClass(item, 'statusbar__item--short');
     this.renderer.removeClass(item, 'statusbar__item--easy');
     this.renderer.removeClass(item, 'statusbar__item--medium');

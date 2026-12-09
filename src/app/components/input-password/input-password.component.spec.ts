@@ -1,0 +1,45 @@
+import { TestBed } from '@angular/core/testing';
+import { InputPasswordComponent } from './input-password.component';
+
+describe('InputPasswordComponent', () => {
+  function setup() {
+    const fixture = TestBed.createComponent(InputPasswordComponent);
+    document.body.appendChild(fixture.nativeElement);
+    fixture.detectChanges();
+    const input: HTMLInputElement = fixture.nativeElement.querySelector('#password');
+    const type = (value: string) => {
+      input.value = value;
+      input.dispatchEvent(new Event('input'));
+    };
+    const coloured = () =>
+      Array.from(fixture.nativeElement.querySelectorAll('.statusbar__item')).filter(item =>
+        (item as Element).className.includes('--')
+      ).length;
+    return { fixture, input, type, coloured };
+  }
+
+  afterEach(() => document.body.replaceChildren());
+
+  it('keeps the password input bound to the form control', () => {
+    const { fixture, type } = setup();
+    type('Їжак2024!');
+    expect(fixture.componentInstance.inputPassword.value).toBe('Їжак2024!');
+  });
+
+  it('keeps the input linked to its label', () => {
+    const { fixture, input } = setup();
+    const label: HTMLLabelElement = fixture.nativeElement.querySelector('label');
+    expect(label.htmlFor).toBe(input.id);
+  });
+
+  it.each([
+    ['zażółćgęśl', 1],
+    ['Їжак2024', 2],
+    ['пароль 123', 3],
+    ['Zażółć123!', 3],
+  ])('colours %s with %i segment(s) when letters are not Latin', (password, segments) => {
+    const { type, coloured } = setup();
+    type(password);
+    expect(coloured()).toBe(segments);
+  });
+});
