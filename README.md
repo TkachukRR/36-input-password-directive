@@ -2,6 +2,8 @@
 
 `*appPasswordStatusbar` is a custom structural directive for Angular 17. It adds a three-segment strength bar under a password input and updates it as the user types.
 
+**Live demo:** https://tkachukrr.github.io/36-input-password-directive/
+
 ## Features
 
 - **Drop-in structural directive.** Put `*appPasswordStatusbar` on any `<input type="password">`. The directive wraps the input and adds the status bar next to it.
