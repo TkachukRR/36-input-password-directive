@@ -1,10 +1,11 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { PasswordStatusbarDirective } from './password-statusbar.directive';
 
 @Component({
-    imports: [PasswordStatusbarDirective],
-    template: `<input id="password" type="password" *appPasswordStatusbar>`
+  imports: [PasswordStatusbarDirective],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  template: `<input id="password" type="password" *appPasswordStatusbar />`,
 })
 class HostComponent {}
 
@@ -18,8 +19,12 @@ describe('PasswordStatusbarDirective', () => {
   }
 
   function itemClasses(): string[] {
-    const items = Array.from(fixture.nativeElement.querySelectorAll('.statusbar__item')) as HTMLElement[];
-    return items.map(item => item.className.replace('statusbar__item', '').trim());
+    const items = Array.from(
+      fixture.nativeElement.querySelectorAll('.statusbar__item'),
+    ) as HTMLElement[];
+    return items.map((item) =>
+      item.className.replace('statusbar__item', '').trim(),
+    );
   }
 
   beforeEach(() => {
@@ -35,13 +40,19 @@ describe('PasswordStatusbarDirective', () => {
   it('renders the input inside a wrapper together with a three-segment status bar', () => {
     const wrapper = input.parentElement as HTMLElement;
     expect(wrapper.tagName).toBe('SPAN');
-    expect(wrapper.querySelectorAll('.statusbar > .statusbar__item').length).toBe(3);
+    expect(
+      wrapper.querySelectorAll('.statusbar > .statusbar__item').length,
+    ).toBe(3);
     expect(itemClasses()).toEqual(['', '', '']);
   });
 
   it('marks all segments as short for fewer than 8 characters', () => {
     type('ab1!');
-    expect(itemClasses()).toEqual(['statusbar__item--short', 'statusbar__item--short', 'statusbar__item--short']);
+    expect(itemClasses()).toEqual([
+      'statusbar__item--short',
+      'statusbar__item--short',
+      'statusbar__item--short',
+    ]);
   });
 
   it('shows easy, medium and strong passwords with 1, 2 and 3 coloured segments', () => {
@@ -49,10 +60,18 @@ describe('PasswordStatusbarDirective', () => {
     expect(itemClasses()).toEqual(['statusbar__item--easy', '', '']);
 
     type('abcd1234');
-    expect(itemClasses()).toEqual(['statusbar__item--medium', 'statusbar__item--medium', '']);
+    expect(itemClasses()).toEqual([
+      'statusbar__item--medium',
+      'statusbar__item--medium',
+      '',
+    ]);
 
     type('abc123!@');
-    expect(itemClasses()).toEqual(['statusbar__item--strong', 'statusbar__item--strong', 'statusbar__item--strong']);
+    expect(itemClasses()).toEqual([
+      'statusbar__item--strong',
+      'statusbar__item--strong',
+      'statusbar__item--strong',
+    ]);
   });
 
   it('resets all segments when the input is cleared', () => {
