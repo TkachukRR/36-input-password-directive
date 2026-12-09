@@ -1,7 +1,7 @@
 import { Directive, ElementRef, inject, OnInit, Renderer2, TemplateRef, ViewContainerRef } from '@angular/core';
 import { InputStatus } from "../enums/input-status";
 import { PasswordStrength } from "../enums/password-strength";
-import { PasswordPatterns } from "../components/input-password/password-patterns";
+import { getPasswordStrength } from "../utils/password-strength";
 
 @Directive({
   selector: '[appPasswordStatusbar]',
@@ -64,24 +64,8 @@ export class PasswordStatusbarDirective implements OnInit{
       case password.length < 8:
         return InputStatus.short;
       default:
-        return this.getPasswordStrengthType(password);
+        return getPasswordStrength(password);
     }
-  }
-
-  private getPasswordStrengthType(password: string): PasswordStrength {
-    const onlyLetters = PasswordPatterns['letters'].test(password);
-    const onlyDigits = PasswordPatterns['digits'].test(password);
-    const onlySymbols = PasswordPatterns['symbols'].test(password)    ;
-    const onlyLettersAndSymbols = PasswordPatterns['lettersAndSymbols'].test(password);
-    const onlyDigitsAndLetters = PasswordPatterns['digitsAndLetters'].test(password);
-    const onlySymbolsAndDigits = PasswordPatterns['symbolsAndDigits'].test(password);
-    const onlyLettersAndDigitsAndSymbols = PasswordPatterns['lettersAndDigitsAndSymbols'].test(password);
-
-    if (onlyLetters || onlyDigits || onlySymbols) return PasswordStrength.easy;
-    if (onlyLettersAndSymbols || onlyDigitsAndLetters || onlySymbolsAndDigits) return PasswordStrength.medium;
-    if (onlyLettersAndDigitsAndSymbols) return PasswordStrength.strong;
-
-    return PasswordStrength.unregistered;
   }
 
   private handlePasswordStatus(status: PasswordStrength | InputStatus){

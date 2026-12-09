@@ -16,7 +16,7 @@
   | Any two of letters, digits, symbols | 2 segments yellow (medium) |
   | Letters + digits + symbols | All 3 segments green (strong) |
 
-- **Latin and Cyrillic letters** are both counted as letters.
+- **Letters of any alphabet** count as letters (Latin, Ukrainian, Polish and others), and spaces count as symbols.
 - **DOM work through `Renderer2`**, with dependencies injected via `inject()`, as a standalone directive.
 - **Works with Reactive Forms.** The demo binds the input to a `FormControl`.
 
@@ -51,6 +51,7 @@ npm test         # unit tests (Karma)
 ```
 src/app/
 ├── directives/password-statusbar.directive.ts      # the directive
-├── components/input-password/                      # demo component + regex patterns
+├── components/input-password/                      # demo component
+├── utils/password-strength.ts                      # strength rules (+ unit tests)
 └── enums/                                          # InputStatus, PasswordStrength
 ```
