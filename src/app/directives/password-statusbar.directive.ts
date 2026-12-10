@@ -11,6 +11,19 @@ import { InputStatus } from '../enums/input-status';
 import { PasswordStrength } from '../enums/password-strength';
 import { getPasswordStrength } from '../utils/password-strength';
 
+/** Text shown under the bar and announced by screen readers. */
+export const STATUS_LABELS: Record<InputStatus | PasswordStrength, string> = {
+  [InputStatus.empty]: '',
+  [InputStatus.short]: 'Too short: use at least 8 characters',
+  [InputStatus.strength]: '',
+  [PasswordStrength.easy]: 'Weak: add digits or symbols',
+  [PasswordStrength.medium]: 'Medium: use letters, digits and symbols together',
+  [PasswordStrength.strong]: 'Strong',
+  [PasswordStrength.unregistered]: '',
+};
+
+let nextId = 0;
+
 @Directive({
   selector: '[appPasswordStatusbar]',
 })
@@ -19,6 +32,7 @@ export class PasswordStatusbarDirective implements OnInit {
   private readonly templateRef = inject(TemplateRef);
   private readonly elementRef = inject(ElementRef);
   private readonly renderer = inject(Renderer2);
+  private label?: HTMLElement;
 
   ngOnInit(): void {
     this.wrapElement();
@@ -36,6 +50,22 @@ export class PasswordStatusbarDirective implements OnInit {
 
     const statusbar: HTMLDivElement = this.createStatusbar();
     this.renderer.appendChild(inputPassword.parentNode, statusbar);
+
+    this.label = this.createLabel();
+    this.renderer.appendChild(inputPassword.parentNode, this.label);
+    const describedBy = [inputPassword.getAttribute('aria-describedby'), this.label.id]
+      .filter(Boolean)
+      .join(' ');
+    this.renderer.setAttribute(inputPassword, 'aria-describedby', describedBy);
+  }
+
+  /** A polite live region, so screen readers announce the strength without the colours. */
+  private createLabel(): HTMLElement {
+    const label: HTMLElement = this.renderer.createElement('span');
+    this.renderer.addClass(label, 'statusbar__label');
+    this.renderer.setAttribute(label, 'id', `password-strength-${nextId++}`);
+    this.renderer.setAttribute(label, 'aria-live', 'polite');
+    return label;
   }
 
   private findPasswordInput(nodes: Node[]): HTMLInputElement | null {
@@ -97,6 +127,10 @@ export class PasswordStatusbarDirective implements OnInit {
     const secondItem: Element = statusBarItems[1];
 
     statusBarItems.forEach(item => this.removeItemClasses(item));
+    if (this.label) {
+      this.renderer.setProperty(this.label, 'textContent', STATUS_LABELS[status]);
+      this.renderer.setAttribute(this.label, 'data-status', status);
+    }
 
     switch (status) {
       case InputStatus.short:

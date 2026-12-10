@@ -33,7 +33,8 @@ Keep it a small, focused demo. No routing, SSR, i18n or new runtime dependencies
 `npm run lint` · `npm run format:check` · `npm test -- --watch=false` · `npm run build`
 
 - Add or update tests for changed behavior. Strength rules have table tests in `src/app/utils/password-strength.spec.ts`; keep the Unicode cases (Ukrainian, Polish).
-- Coverage threshold is 80% (statements, branches, functions, lines).
+- Coverage covers every file in `src/app`; the gate is 90% statements, functions and lines, 85% branches.
+- Accessibility: the strength must stay readable without colour (the text label), and `npm run audit:a11y` (pa11y) must pass.
 - Never skip or weaken a test or a CI check to make it pass.
 - Update the README when usage, rules, versions or commands change.
 

@@ -43,4 +43,29 @@ describe('PasswordStatusbarDirective with several inputs on one page', () => {
     expect(itemsOf('second').every(i => i.classList.contains('statusbar__item--short'))).toBe(true);
     expect(itemsOf('first').some(i => i.className.includes('--'))).toBe(false);
   });
+
+  it('gives every input its own label id', () => {
+    const first = root.querySelector('#first')!.getAttribute('aria-describedby');
+    const second = root.querySelector('#second')!.getAttribute('aria-describedby');
+    expect(first).toMatch(/^password-strength-\d+$/);
+    expect(second).toMatch(/^password-strength-\d+$/);
+    expect(first).not.toBe(second);
+  });
+});
+
+@Component({
+  imports: [PasswordStatusbarDirective],
+  template: `<input type="password" aria-describedby="hint" *appPasswordStatusbar /><span id="hint"
+      >Hint</span
+    >`,
+})
+class DescribedHostComponent {}
+
+describe('PasswordStatusbarDirective with an existing aria-describedby', () => {
+  it('keeps the existing description and adds its own label', () => {
+    const fixture = TestBed.createComponent(DescribedHostComponent);
+    fixture.detectChanges();
+    const input = fixture.nativeElement.querySelector('input') as HTMLInputElement;
+    expect(input.getAttribute('aria-describedby')).toMatch(/^hint password-strength-\d+$/);
+  });
 });
