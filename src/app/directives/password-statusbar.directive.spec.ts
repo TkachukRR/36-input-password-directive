@@ -70,4 +70,22 @@ describe('PasswordStatusbarDirective', () => {
     type('');
     expect(itemClasses()).toEqual(['', '', '']);
   });
+
+  it('describes the strength in text through a polite live region linked to the input', () => {
+    const label = fixture.nativeElement.querySelector('.statusbar__label') as HTMLElement;
+    expect(label.getAttribute('aria-live')).toBe('polite');
+    expect(input.getAttribute('aria-describedby')).toBe(label.id);
+    expect(label.textContent).toBe('');
+
+    type('ab1!');
+    expect(label.textContent).toBe('Too short: use at least 8 characters');
+    type('abcdefgh');
+    expect(label.textContent).toBe('Weak: add digits or symbols');
+    type('abcd1234');
+    expect(label.textContent).toBe('Medium: use letters, digits and symbols together');
+    type('abc123!@');
+    expect(label.textContent).toBe('Strong');
+    type('');
+    expect(label.textContent).toBe('');
+  });
 });
