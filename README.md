@@ -2,6 +2,8 @@
 
 `*appPasswordStatusbar` is a custom structural directive for Angular 22. It adds a three-segment strength bar under a password input and updates it as the user types.
 
+![Password strength demo](docs/preview.png)
+
 **Live demo:** https://tkachukrr.github.io/password-strength-directive/
 
 ## Features
@@ -24,6 +26,19 @@
 - **Zoneless.** The app runs without zone.js, with OnPush change detection (the Angular 22 default).
 - **Works with Reactive Forms.** The demo binds the input to a `FormControl`.
 - **Several inputs on one page.** Each input gets its own status bar, and typing updates only that bar.
+
+## Problems and solutions
+
+The directive was written in November 2023 on Angular 17. These problems were found and fixed later:
+
+| Problem | Solution |
+|---|---|
+| Passwords like `Zażółć123!` or `Їжак2024!!` stayed grey (`unregistered`): the patterns listed only `a-zA-Z` and `а-яА-Я`, so Polish letters and Ukrainian і, ї, є, ґ were not letters, and spaces were not symbols. | One pure function counts three groups with Unicode classes: letters `\p{L}`, digits `\p{N}`, everything else; 14 test cases with Latin, Ukrainian and Polish passwords ([ADR 0001](docs/adr/0001-unicode-character-groups.md)). |
+| With two inputs on one page both directives listened to the first one: the input was looked up in the whole document with `selectRootElement`. | The directive takes the input from its own embedded view; a test with two inputs fails on the old code ([ADR 0002](docs/adr/0002-input-from-own-view.md)). |
+| Angular 17 with zone.js and Karma, no linter, no CI. | Angular 22, zoneless, Vitest, ESLint, Prettier, commitlint, gitleaks and the production build in CI. |
+| The strength was shown only by colour, and the yellow segments had 1.07:1 contrast on white. | A text under the bar in a polite `aria-live` region, linked with `aria-describedby`; amber segments (3.64:1) ([ADR 0003](docs/adr/0003-strength-in-words.md)). |
+| Lighthouse accessibility 0.95 and SEO 0.90: no `main` landmark, no meta description. | Both added: accessibility, SEO, performance and best practices all 1.00; pa11y WCAG 2.2 AA passes with an empty and a typed password. |
+| Coverage counted only the files the tests imported, with an 80% gate. | Coverage over every file in `src/app`, 30 tests, 97.4% statements, 90% gate in CI. |
 
 ## Usage
 
@@ -78,6 +93,12 @@ src/app/
 ├── utils/password-strength.ts                      # strength rules (+ unit tests)
 └── enums/                                          # InputStatus, PasswordStrength
 ```
+
+## Architecture decisions
+
+- [0001 Count Unicode character groups](docs/adr/0001-unicode-character-groups.md)
+- [0002 Take the input from the directive's own view](docs/adr/0002-input-from-own-view.md)
+- [0003 Show the strength in words, not only in colour](docs/adr/0003-strength-in-words.md)
 
 ## License
 
